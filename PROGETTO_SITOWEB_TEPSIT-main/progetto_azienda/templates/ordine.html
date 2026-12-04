@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Ordine n. {{ ordine.id }}{% endblock %}
+{% block content %}
+<main class="page narrow-wide">
+    <h1>Ordine n. {{ ordine.id }}</h1>
+    <p class="subtitle left">
+        Effettuato il {{ ordine.creato_il.strftime('%d/%m/%Y alle %H:%M') }}
+        {% if ordine.utente_id != session.user_id %} da <strong>{{ ordine.username }}</strong>{% endif %}.
+    </p>
+
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>Prodotto</th><th class="num">Prezzo</th><th class="num">Quantità</th><th class="num">Subtotale</th></tr></thead>
+        <tbody>
+        {% for r in righe %}
+            <tr>
+                <td>{{ r.nome_prodotto }}{% if not r.prodotto_id %} <span class="badge badge-wait">non più in catalogo</span>{% endif %}</td>
+                <td class="num">{{ '%.2f'|format(r.prezzo_unitario) }} €</td>
+                <td class="num">{{ r.quantita }}</td>
+                <td class="num">{{ '%.2f'|format(r.subtotale) }} €</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr><td colspan="3">Totale</td><td class="num">{{ '%.2f'|format(ordine.totale) }} €</td></tr></tfoot>
+    </table>
+    </div>
+
+    <p class="back-links">
+        <a class="btn btn-small btn-grey" href="{{ url_for('miei_ordini') }}">I miei ordini</a>
+        {% if is_gestore %}<a class="btn btn-small btn-grey" href="{{ url_for('gestione_ordini') }}">Tutti gli ordini</a>{% endif %}
+    </p>
+</main>
+{% endblock %}

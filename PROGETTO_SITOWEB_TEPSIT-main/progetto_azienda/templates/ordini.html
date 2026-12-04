@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Tutti gli ordini' if tutti else 'I miei ordini' }}{% endblock %}
+{% block content %}
+<main class="page">
+    {% if tutti %}
+        <h1>Tutti gli ordini</h1>
+        <p class="subtitle left">Registro di tutti gli ordini effettuati sulla piattaforma.</p>
+        <section class="stats">
+            <div class="stat"><span class="stat-num">{{ stats.n_ordini }}</span> ordini</div>
+            <div class="stat"><span class="stat-num">{{ stats.n_clienti }}</span> clienti</div>
+            <div class="stat"><span class="stat-num">{{ '%.2f'|format(stats.incasso) }} €</span> incasso totale</div>
+        </section>
+        <form class="filters" method="GET" action="{{ url_for('gestione_ordini') }}">
+            <input type="search" name="q" value="{{ q }}" placeholder="Cerca per username">
+            <button type="submit" class="btn btn-small">Cerca</button>
+            <a href="{{ url_for('gestione_ordini') }}" class="btn btn-small btn-grey">Azzera</a>
+        </form>
+    {% else %}
+        <h1>I miei ordini</h1>
+        <p class="subtitle left">Lo storico degli acquisti fatti con il tuo account.</p>
+    {% endif %}
+
+    {% if ordini %}
+    <div class="table-wrap">
+    <table>
+        <thead><tr>
+            <th>Ordine</th><th>Data</th>{% if tutti %}<th>Cliente</th>{% endif %}
+            <th class="num">Articoli</th><th class="num">Totale</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for o in ordini %}
+            <tr>
+                <td><strong>n. {{ o.id }}</strong></td>
+                <td>{{ o.creato_il.strftime('%d/%m/%Y %H:%M') }}</td>
+                {% if tutti %}
+                <td>{{ o.username }}{% if not o.utente_id %} <span class="badge badge-wait">account eliminato</span>{% endif %}</td>
+                {% endif %}
+                <td class="num">{{ o.n_pezzi }} {{ 'pezzo' if o.n_pezzi == 1 else 'pezzi' }}</td>
+                <td class="num"><strong>{{ '%.2f'|format(o.totale) }} €</strong></td>
+                <td class="actions"><a class="btn btn-small" href="{{ url_for('ordine_dettaglio', oid=o.id) }}">Dettagli</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% elif tutti and q %}
+        <p class="empty">Nessun ordine trovato per "{{ q }}".</p>
+    {% elif tutti %}
+        <p class="empty">Sulla piattaforma non è ancora stato fatto nessun ordine.</p>
+    {% else %}
+        <p class="empty">Non hai ancora fatto ordini. <a href="{{ url_for('dashboard') }}">Vai ai prodotti</a>.</p>
+    {% endif %}
+</main>
+{% endblock %}

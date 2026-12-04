@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Nordwave{% endblock %}</title>
+    <script>
+        // Applica il tema PRIMA di disegnare la pagina (niente lampo bianco).
+        // Ordine: scelta salvata dall'utente, altrimenti tema del sistema operativo.
+        (function () {
+            var tema = null;
+            try { tema = localStorage.getItem('tema'); } catch (e) {}
+            if (tema !== 'dark' && tema !== 'light') {
+                tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', tema);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ static_v('style.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ static_v('logo.svg') }}">
+    <link rel="icon" type="image/png" href="{{ static_v('logo-email.png') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% set ep = request.endpoint %}
+    <header class="topbar" id="topbar">
+        <a class="brand" href="{{ url_for('azienda') }}"><img class="brand-logo" src="{{ static_v('logo.svg') }}" alt="" width="34" height="34">Nordwave</a>
+
+        <nav class="topbar-links" id="menu" aria-label="Navigazione principale">
+            {% block nav_links %}
+                <a href="{{ url_for('azienda') }}" class="{{ 'active' if ep == 'azienda' }}"
+                   {% if ep == 'azienda' %}aria-current="page"{% endif %}>Azienda</a>
+                {% if utente_loggato %}
+                    <a href="{{ url_for('dashboard') }}"
+                       class="{{ 'active' if ep in ('dashboard', 'prodotto_nuovo', 'prodotto_modifica') }}"
+                       {% if ep == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+                    <a href="{{ url_for('miei_ordini') }}"
+                       class="{{ 'active' if ep in ('miei_ordini', 'ordine_dettaglio') }}"
+                       {% if ep == 'miei_ordini' %}aria-current="page"{% endif %}>I miei ordini</a>
+                    {% if is_gestore %}
+                        <a href="{{ url_for('gestione_ordini') }}" class="{{ 'active' if ep == 'gestione_ordini' }}"
+                           {% if ep == 'gestione_ordini' %}aria-current="page"{% endif %}>Tutti gli ordini</a>
+                        <a href="{{ url_for('gestione_utenti') }}" class="{{ 'active' if ep == 'gestione_utenti' }}"
+                           {% if ep == 'gestione_utenti' %}aria-current="page"{% endif %}>Utenti</a>
+                    {% endif %}
+                    <a href="{{ url_for('carrello') }}" class="cart-link {{ 'active' if ep == 'carrello' }}"
+                       {% if ep == 'carrello' %}aria-current="page"{% endif %}
+                       aria-label="Carrello, {{ pezzi_carrello }} {{ 'pezzo' if pezzi_carrello == 1 else 'pezzi' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>
+                            <path d="M2.5 3h2.6l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 7.5H6"/>
+                        </svg>Carrello{% if pezzi_carrello %}<span class="cart-count">{{ pezzi_carrello }}</span>{% endif %}
+                    </a>
+                {% endif %}
+            {% endblock %}
+
+            <span class="sep" aria-hidden="true"></span>
+            {% if utente_loggato %}
+                <span class="user-chip" title="Accesso effettuato come {{ utente_loggato }}">
+                    <span class="avatar" aria-hidden="true">{{ utente_loggato[0]|upper }}</span>{{ utente_loggato }}
+                </span>
+                <form action="{{ url_for('logout') }}" method="POST" class="inline">
+                    <button type="submit" class="link-btn">Esci</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="{{ 'active' if ep == 'login' }}">Accedi</a>
+                <a href="{{ url_for('registrazione') }}" class="cta">Registrati</a>
+            {% endif %}
+        </nav>
+
+        <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-label="Cambia tema">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+            </svg>
+        </button>
+        <button type="button" class="icon-btn menu-toggle" id="menuToggle"
+                aria-label="Apri il menu" aria-controls="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="scroll-progress" id="scrollProgress" aria-hidden="true"></span>
+    </header>
+
+    {% with messaggi = get_flashed_messages(with_categories=true) %}
+        {% if messaggi %}
+        <div class="flash-wrap">
+            {% for categoria, testo in messaggi %}
+                <p class="flash flash-{{ categoria }}" role="status">{{ testo }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <script>
+        (function () {
+            var radice = document.documentElement;
+            var barra = document.getElementById('topbar');
+            var menu = document.getElementById('menu');
+            var bottoneMenu = document.getElementById('menuToggle');
+            var bottoneTema = document.getElementById('themeToggle');
+
+            // ---- tema chiaro / scuro ----
+            function aggiornaEtichettaTema() {
+                var scuro = radice.getAttribute('data-theme') === 'dark';
+                bottoneTema.setAttribute('aria-label', scuro ? 'Passa al tema chiaro' : 'Passa al tema scuro');
+                bottoneTema.title = scuro ? 'Tema chiaro' : 'Tema scuro';
+            }
+            bottoneTema.addEventListener('click', function () {
+                var nuovo = radice.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                radice.setAttribute('data-theme', nuovo);
+                try { localStorage.setItem('tema', nuovo); } catch (e) {}
+                aggiornaEtichettaTema();
+            });
+            aggiornaEtichettaTema();
+
+            // ---- menu mobile ----
+            function impostaMenu(aperto) {
+                menu.classList.toggle('open', aperto);
+                barra.classList.toggle('menu-aperto', aperto);
+                bottoneMenu.setAttribute('aria-expanded', aperto);
+                bottoneMenu.setAttribute('aria-label', aperto ? 'Chiudi il menu' : 'Apri il menu');
+            }
+            bottoneMenu.addEventListener('click', function () { impostaMenu(!menu.classList.contains('open')); });
+            menu.addEventListener('click', function (e) { if (e.target.closest('a')) impostaMenu(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') impostaMenu(false); });
+            window.addEventListener('resize', function () { if (window.innerWidth > 900) impostaMenu(false); });
+
+            // ---- barra dinamica: si compatta scorrendo, si nasconde andando giù, ricompare tornando su ----
+            var progresso = document.getElementById('scrollProgress');
+            var ultimaY = window.scrollY;
+            function suScroll() {
+                var y = window.scrollY;
+                barra.classList.toggle('scrolled', y > 10);
+                var giu = y > ultimaY && y > 150;
+                barra.classList.toggle('nascosta', giu && !menu.classList.contains('open'));
+                var max = document.documentElement.scrollHeight - window.innerHeight;
+                progresso.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+                ultimaY = y;
+            }
+            window.addEventListener('scroll', suScroll, { passive: true });
+            suScroll();
+
+            // ---- evidenziatore che scorre sotto il link puntato e torna su quello attivo ----
+            var indicatore = document.createElement('span');
+            indicatore.className = 'nav-indicator';
+            menu.prepend(indicatore);
+            menu.classList.add('con-indicatore');
+            var desktop = window.matchMedia('(min-width: 901px)');
+            function spostaSu(link) {
+                if (!link || !desktop.matches) { indicatore.style.opacity = '0'; return; }
+                indicatore.style.width = link.offsetWidth + 'px';
+                indicatore.style.height = link.offsetHeight + 'px';
+                indicatore.style.transform = 'translate(' + link.offsetLeft + 'px,' + link.offsetTop + 'px)';
+                indicatore.style.opacity = '1';
+            }
+            function linkAttivo() { return menu.querySelector('a.active:not(.cta)'); }
+            menu.addEventListener('mouseover', function (e) {
+                var link = e.target.closest('a:not(.cta), .link-btn');
+                if (link) spostaSu(link);
+            });
+            menu.addEventListener('mouseleave', function () { spostaSu(linkAttivo()); });
+            // Quando cambia il link attivo (es. sezione letta nella pagina Azienda) l'evidenziatore lo segue
+            new MutationObserver(function () {
+                if (!menu.matches(':hover')) spostaSu(linkAttivo());
+            }).observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('resize', function () { spostaSu(linkAttivo()); });
+            if (document.fonts) document.fonts.ready.then(function () { spostaSu(linkAttivo()); });
+            spostaSu(linkAttivo());
+
+            // I messaggi flash spariscono da soli dopo qualche secondo (tranne gli errori)
+            document.querySelectorAll('.flash-success, .flash-info').forEach(function (f) {
+                setTimeout(function () {
+                    f.style.transition = 'opacity .4s'; f.style.opacity = '0';
+                    setTimeout(function () { f.remove(); }, 400);
+                }, 6000);
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Il tuo codice di verifica Nordwave</title>
+<!--
+  Email HTML: layout a tabelle e stili "inline" perché Gmail, Outlook e le app
+  di posta ignorano gran parte del CSS moderno (flexbox, fogli di stile esterni...).
+-->
+</head>
+<body style="margin:0; padding:0; background-color:#eef2f7; -webkit-text-size-adjust:100%;">
+<!-- Anteprima mostrata nella lista delle email, accanto all'oggetto -->
+<div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+  Il tuo codice è {{ codice }}. Scade tra {{ minuti }} minuti.
+</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef2f7;">
+  <tr>
+    <td align="center" style="padding:32px 12px;">
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+             style="max-width:560px; background-color:#ffffff; border-radius:16px; overflow:hidden;
+                    box-shadow:0 6px 24px rgba(15,23,42,0.08);">
+
+        <!-- Intestazione con logo -->
+        <tr>
+          <td style="background-color:#1e40af; background-image:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#0ea5e9);
+                     padding:28px 32px;" align="left">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                {% if cid_logo %}
+                <td style="padding-right:12px; vertical-align:middle;">
+                  <img src="cid:{{ cid_logo }}" width="40" height="40" alt="Nordwave"
+                       style="display:block; border:0; border-radius:10px;">
+                </td>
+                {% endif %}
+                <td style="vertical-align:middle; font-family:'Segoe UI',Helvetica,Arial,sans-serif;
+                           font-size:22px; font-weight:800; color:#ffffff; letter-spacing:-0.3px;">
+                  Nordwave
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Contenuto -->
+        <tr>
+          <td style="padding:36px 32px 8px; font-family:'Segoe UI',Helvetica,Arial,sans-serif; color:#18212f;">
+            <p style="margin:0 0 6px; font-size:13px; font-weight:700; letter-spacing:1.2px;
+                      text-transform:uppercase; color:#2563eb;">Verifica dell'account</p>
+            <h1 style="margin:0 0 16px; font-size:26px; line-height:1.25; font-weight:800; color:#0f172a;">
+              Conferma il tuo indirizzo email
+            </h1>
+            <p style="margin:0 0 24px; font-size:16px; line-height:1.6; color:#3b4658;">
+              Ciao <strong>{{ username }}</strong>, grazie per esserti registrato su Nordwave.
+              Inserisci questo codice nella pagina di verifica per attivare il tuo account:
+            </p>
+          </td>
+        </tr>
+
+        <!-- Codice -->
+        <tr>
+          <td align="center" style="padding:0 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="background-color:#eff6ff; border:2px dashed #93c5fd; border-radius:14px;">
+              <tr>
+                <td align="center" style="padding:22px 12px 8px; font-family:'Consolas','SFMono-Regular',
+                           'Courier New',monospace; font-size:40px; font-weight:700; letter-spacing:12px;
+                           color:#1e3a8a;">
+                  {{ codice[:3] }}&nbsp;{{ codice[3:] }}
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:0 12px 20px; font-family:'Segoe UI',Helvetica,Arial,sans-serif;
+                           font-size:14px; color:#475569;">
+                  &#9201;&nbsp; Il codice scade tra <strong>{{ minuti }} minuti</strong>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Pulsante -->
+        <tr>
+          <td align="center" style="padding:28px 32px 8px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="border-radius:10px; background-color:#2563eb;">
+                  <a href="{{ link }}" target="_blank"
+                     style="display:inline-block; padding:14px 30px; font-family:'Segoe UI',Helvetica,Arial,sans-serif;
+                            font-size:16px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:10px;">
+                    Apri la pagina di verifica
+                  </a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Avviso di sicurezza -->
+        <tr>
+          <td style="padding:24px 32px 32px; font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="background-color:#f8fafc; border-left:4px solid #f59e0b; border-radius:8px;">
+              <tr>
+                <td style="padding:14px 16px; font-size:14px; line-height:1.55; color:#475569;">
+                  <strong style="color:#0f172a;">Non condividere questo codice.</strong>
+                  Nessuno del team Nordwave te lo chiederà mai. Se non hai creato tu un account,
+                  puoi ignorare questa email: senza il codice l'account non verrà attivato.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Piè di pagina -->
+        <tr>
+          <td style="padding:20px 32px 28px; border-top:1px solid #e2e8f0; font-family:'Segoe UI',Helvetica,Arial,sans-serif;
+                     font-size:12px; line-height:1.6; color:#94a3b8;" align="center">
+            <strong style="color:#64748b;">{{ azienda.nome }}</strong><br>
+            {{ azienda.indirizzo }} &middot; {{ azienda.telefono }}<br>
+            Hai ricevuto questa email perché il tuo indirizzo è stato usato per registrarsi su Nordwave.
+          </td>
+        </tr>
+      </table>
+
+    </td>
+  </tr>
+</table>
+</body>
+</html>

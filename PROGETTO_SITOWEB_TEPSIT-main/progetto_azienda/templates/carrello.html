@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Carrello{% endblock %}
+{% block content %}
+<main class="page">
+    <h1>Carrello</h1>
+    <p class="subtitle left">Controlla i prodotti scelti e conferma l'ordine.</p>
+
+    {% if voci %}
+        {% if problemi %}
+        <p class="flash flash-error">Alcuni prodotti non sono più disponibili nella quantità scelta:
+            riduci le quantità segnalate prima di ordinare.</p>
+        {% endif %}
+        <div class="table-wrap">
+        <table class="cart-table">
+            <thead><tr><th>Prodotto</th><th class="num">Prezzo</th><th>Quantità</th><th class="num">Subtotale</th><th></th></tr></thead>
+            <tbody>
+            {% for v in voci %}
+                <tr>
+                    <td>
+                        <div class="cart-item">
+                            {% if v.ha_immagine %}
+                                <img class="thumb" src="{{ url_for('prodotto_immagine', pid=v.prodotto_id) }}" alt="">
+                            {% else %}
+                                <div class="thumb thumb-empty" aria-hidden="true">{{ v.nome[0]|upper }}</div>
+                            {% endif %}
+                            <div>
+                                <strong>{{ v.nome }}</strong>
+                                {% if v.quantita > v.disponibili %}
+                                    <span class="stock stock-out">Disponibili solo {{ v.disponibili }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="num">{{ '%.2f'|format(v.prezzo) }} €</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('carrello_aggiorna', pid=v.prodotto_id) }}" class="qty-form">
+                            <input type="number" name="quantita" value="{{ v.quantita }}" min="0"
+                                   max="{{ [v.disponibili, 99]|min }}" aria-label="Quantità di {{ v.nome }}">
+                            <button type="submit" class="btn btn-small btn-grey">Aggiorna</button>
+                        </form>
+                    </td>
+                    <td class="num"><strong>{{ '%.2f'|format(v.subtotale) }} €</strong></td>
+                    <td class="actions">
+                        <form method="POST" action="{{ url_for('carrello_rimuovi', pid=v.prodotto_id) }}" class="inline">
+                            <button type="submit" class="btn btn-small btn-logout">Rimuovi</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <section class="cart-summary">
+            <form method="POST" action="{{ url_for('carrello_svuota') }}" class="inline"
+                  onsubmit="return confirm('Svuotare il carrello?');">
+                <button type="submit" class="btn btn-small btn-grey">Svuota carrello</button>
+            </form>
+            <div class="cart-total">
+                <span class="muted">Totale</span>
+                <strong>{{ '%.2f'|format(totale) }} €</strong>
+            </div>
+            <form method="POST" action="{{ url_for('carrello_ordina') }}" class="inline">
+                <button type="submit" class="btn btn-inline btn-green" {{ 'disabled' if problemi }}>Conferma ordine</button>
+            </form>
+        </section>
+    {% else %}
+        <p class="empty">Il carrello è vuoto. <a href="{{ url_for('dashboard') }}">Scegli i prodotti dalla dashboard</a>.</p>
+    {% endif %}
+</main>
+{% endblock %}
